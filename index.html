@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="airt-id" content="zelda-adventure-log">
+<meta name="airt-version" content="1.0">
+<title>Zelda adventure log</title>
+<style>
+:root{--bg:#edf3ef;--card:#fff;--ink:#1c2a24;--soft:#5d6d66;--line:#d9e3dd;--acc:#2e6b4f;--gold:#d39b2a;--ok:#1f8a52;--sky:#2f5d8a}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+header{max-width:560px;margin:0 auto;padding:14px 14px 2px}
+h1{margin:0;font-size:24px;letter-spacing:-.4px;line-height:1.1}
+.fan{display:inline-block;margin-top:5px;font-size:12px;font-weight:700;color:#7a5b00;background:#fff4cc;border:1px solid #ecd78a;border-radius:99px;padding:2px 9px}
+main{max-width:560px;margin:0 auto;padding:4px 12px 28px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px 12px;margin:8px 0}
+button,input,textarea{font:inherit}
+button{border:0;cursor:pointer}
+.prog{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.prog b{font-size:28px;font-weight:900;letter-spacing:-.5px}
+.prog span{font-size:14px;color:var(--soft);font-weight:700}
+.bar{height:10px;background:#e3ebe6;border-radius:9px;margin-top:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--gold));border-radius:9px;transition:width .35s}
+.next{margin-top:8px;font-size:15px}
+.next b{color:var(--acc)}
+.done-all{color:var(--ok);font-weight:800}
+.chips{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.chip{font-size:12.5px;font-weight:800;color:var(--soft);background:#eef3f0;border-radius:99px;padding:3px 9px}
+.chip.full{background:#d6efe0;color:var(--ok)}
+.seg{display:flex;background:#e0e9e4;border-radius:14px;padding:4px;gap:4px;margin:8px 0}
+.seg button{flex:1;min-height:44px;border-radius:11px;background:transparent;font-weight:800;font-size:15px;color:var(--soft)}
+.seg button.on{background:var(--acc);color:#fff;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+h2{font-size:16px;margin:16px 4px 6px;display:flex;justify-content:space-between;align-items:baseline}
+h2 small{font-size:13px;color:var(--soft);font-weight:700}
+.q{display:flex;gap:10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:16px;padding:9px 10px;margin:0 0 7px;cursor:pointer;transition:background .2s}
+.q.done{background:#f0f8f3;border-color:#bfe3cc}
+.q.up{box-shadow:0 0 0 3px var(--gold)}
+.mid{flex:1;min-width:0}
+.ti{font-weight:800;font-size:16px;line-height:1.25}
+.done .ti{color:#3c5a48}
+.sub{font-size:13px;color:var(--soft);margin-top:2px;overflow-wrap:anywhere}
+.tick{width:46px;height:46px;border-radius:14px;border:2px solid #c3d1c9;background:#fff;flex:none;font-size:24px;font-weight:900;color:#fff;display:flex;align-items:center;justify-content:center}
+.done .tick{background:var(--ok);border-color:var(--ok)}
+.pop{animation:pp .45s}
+@keyframes pp{0%{transform:scale(1)}35%{transform:scale(1.15)}100%{transform:scale(1)}}
+.del{min-width:44px;min-height:44px;border-radius:12px;background:#f3f5f4;color:#8a3a3a;font-weight:900;font-size:13px;padding:0 8px;flex:none}
+.del.sure{background:#b42f2f;color:#fff}
+.empty{font-size:14px;color:var(--soft);margin:2px 4px 8px}
+.add input,textarea{width:100%;border:1px solid #c9d6cf;border-radius:12px;padding:11px 12px;font-size:16px;background:#fbfdfc;color:var(--ink)}
+.add input{margin-bottom:7px}
+.add button{width:100%;min-height:48px;border-radius:14px;background:var(--acc);color:#fff;font-weight:800;font-size:16px}
+textarea{min-height:110px;resize:vertical}
+.saved{font-size:12.5px;color:var(--soft);margin:5px 2px 0}
+#reset{width:100%;min-height:48px;border-radius:14px;background:#fff;border:2px solid #cbd8d0;color:var(--acc);font-weight:800;font-size:16px}
+#reset.sure{background:#b42f2f;border-color:#b42f2f;color:#fff}
+.note{font-size:12.5px;color:var(--soft);text-align:center;margin:14px 6px 0;line-height:1.45}
+</style>
+</head>
+<body>
+<header>
+ <h1>Zelda adventure log</h1><span class="fan">Unofficial fan reference</span>
+</header>
+<main>
+ <div class="card" id="progress">
+  <div class="prog"><b id="count">0 of 0</b><span id="pct">0% done</span></div>
+  <div class="bar"><i id="fill" style="width:0"></i></div>
+  <div class="next" id="next"></div>
+  <div class="chips" id="chips"></div>
+ </div>
+ <div class="seg" id="seg">
+  <button type="button" data-v="all">Show all</button>
+  <button type="button" data-v="todo">Still to do</button>
+ </div>
+ <div id="list"></div>
+ <h2 id="mine-h">My quests <small id="mine-c"></small></h2>
+ <div id="mine"></div>
+ <div class="card add">
+  <input id="qname" maxlength="60" placeholder="Add your own quest" autocomplete="off" aria-label="Quest name">
+  <input id="qnote" maxlength="120" placeholder="Short note (optional)" autocomplete="off" aria-label="Quest note">
+  <button id="add" type="button">Add quest</button>
+ </div>
+ <h2>Adventure notes</h2>
+ <textarea id="notes" maxlength="2000" placeholder="Hints, where you got stuck, what to try next..." aria-label="Adventure notes"></textarea>
+ <p class="saved" id="saved">Notes save as you type.</p>
+ <h2>Start again</h2>
+ <button id="reset" type="button">Start a new adventure</button>
+ <p class="note">An unofficial fan reference made for fun, in our own words. Quest and item names are general descriptions, not official names. Not affiliated with or endorsed by Nintendo. Your log is saved on this device only.</p>
+</main>
+<script>
+(function(){
+"use strict";
+var KEY="zelda-adventure-log-data";
+// General quest and item descriptions in our own words; they fit most games in the series.
+var SECTIONS=[
+ {id:"main",t:"Main quest",items:[
+  {id:"m1",t:"Explore the starting area",n:"Talk to the locals and get your bearings."},
+  {id:"m2",t:"Find your first sword",n:"Nothing beats having something to swing."},
+  {id:"m3",t:"Get a shield",n:"Blocks arrows and the odd fireball."},
+  {id:"m4",t:"Clear your first dungeon",n:"Keys, switches and a big locked door."},
+  {id:"m5",t:"Beat your first big boss",n:"Watch for the weak spot, then strike."},
+  {id:"m6",t:"Clear three dungeons",n:"The middle of the adventure opens up."},
+  {id:"m7",t:"Find the legendary blade",n:"The famous sword that turns the tide."},
+  {id:"m8",t:"Face the final villain",n:"Stock up on potions before you go in."},
+  {id:"m9",t:"Watch the ending",n:"Sit back and enjoy it. You earned it."}]},
+ {id:"gear",t:"Gear and items",items:[
+  {id:"g1",t:"Bow and arrows",n:"Hit switches and targets from afar."},
+  {id:"g2",t:"Bombs",n:"Cracked walls usually hide something."},
+  {id:"g3",t:"Boomerang",n:"Stuns enemies and grabs far-off things."},
+  {id:"g4",t:"Grappling hook",n:"Pull yourself across gaps."},
+  {id:"g5",t:"Lantern",n:"Lights torches and dark rooms."},
+  {id:"g6",t:"Swimming gear",n:"Lets you cross deep water."},
+  {id:"g7",t:"Heavy hammer",n:"Flattens pegs and tough shells."},
+  {id:"g8",t:"Empty bottle",n:"Carry a potion for emergencies."}]},
+ {id:"side",t:"Side quests and extras",items:[
+  {id:"s1",t:"Earn an extra heart from pieces",n:"Collect the hidden pieces to add a heart."},
+  {id:"s2",t:"Get a bigger wallet",n:"Carry more money for the shops."},
+  {id:"s3",t:"Help a villager find something lost",n:"Small favours often pay back."},
+  {id:"s4",t:"Catch a big fish",n:"Patience at the fishing spot."},
+  {id:"s5",t:"Find a hidden healing spring",n:"Often behind a secret wall."},
+  {id:"s6",t:"Win a mini-game prize",n:"Archery, racing or a game of chance."}]}
+];
+var BUILTIN=[];SECTIONS.forEach(function(s){s.items.forEach(function(q){BUILTIN.push(q.id);});});
+var st=load(), sureTimer=null, delTimer=null, delSure=null;
+function blank(){return {done:{},mine:[],notes:"",view:"all",seq:0};}
+function clean(s,max){return String(s==null?"":s).replace(/[\u0000-\u001f]/g," ").trim().slice(0,max);}
+function load(){
+ try{var d=JSON.parse(localStorage.getItem(KEY)||"null");
+  if(d&&typeof d==="object"&&!Array.isArray(d)){
+   var b=blank(), ok={};
+   var mine=Array.isArray(d.mine)?d.mine.filter(function(m){return m&&typeof m.id==="string"&&/^c\d+$/.test(m.id)&&clean(m.t,60);}).slice(0,200).map(function(m){ok[m.id]=1;return {id:m.id,t:clean(m.t,60),n:clean(m.n,120)};}):[];
+   BUILTIN.forEach(function(id){ok[id]=1;});
+   if(d.done&&typeof d.done==="object"&&!Array.isArray(d.done))Object.keys(d.done).forEach(function(k){if(ok[k]&&d.done[k]===true)b.done[k]=true;});
+   b.mine=mine;b.notes=typeof d.notes==="string"?d.notes.slice(0,2000):"";b.view=d.view==="todo"?"todo":"all";
+   b.seq=Math.max(+d.seq||0,mine.reduce(function(a,m){return Math.max(a,+m.id.slice(1));},0));
+   return b;}
+ }catch(e){}
+ return blank();
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st));return true;}catch(e){return false;}}
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function allIds(){return BUILTIN.concat(st.mine.map(function(m){return m.id;}));}
+function doneCount(ids){return ids.filter(function(id){return st.done[id];}).length;}
+function find(id){for(var i=0;i<SECTIONS.length;i++)for(var j=0;j<SECTIONS[i].items.length;j++)if(SECTIONS[i].items[j].id===id)return {q:SECTIONS[i].items[j],s:SECTIONS[i].t};
+ for(var k=0;k<st.mine.length;k++)if(st.mine[k].id===id)return {q:st.mine[k],s:"My quests"};return null;}
+function nextId(){var ids=SECTIONS[0].items.map(function(q){return q.id;});for(var i=0;i<ids.length;i++)if(!st.done[ids[i]])return ids[i];
+ var a=allIds();for(var j=0;j<a.length;j++)if(!st.done[a[j]])return a[j];return null;}
+function row(q,nx,pop,mine){var d=!!st.done[q.id];
+ if(st.view==="todo"&&d)return "";
+ return '<div class="q'+(d?" done":"")+(q.id===nx?" up":"")+'" data-id="'+q.id+'" role="checkbox" aria-checked="'+d+'" tabindex="0">'+
+  '<div class="tick'+(pop===q.id?" pop":"")+'">'+(d?"✓":"")+'</div><div class="mid"><div class="ti">'+esc(q.t)+'</div>'+
+  (q.n?'<div class="sub">'+esc(q.n)+'</div>':'')+'</div>'+
+  (mine?'<button type="button" class="del'+(delSure===q.id?" sure":"")+'" data-del="'+q.id+'">'+(delSure===q.id?"Sure?":"✕")+'</button>':'')+'</div>';}
+function render(pop){
+ var a=allIds(), n=doneCount(a), tot=a.length, nx=nextId(), pct=tot?Math.round(n/tot*100):0;
+ $("count").textContent=n+" of "+tot;
+ $("pct").textContent=pct+"% done";
+ $("fill").style.width=(tot?n/tot*100:0)+"%";
+ var f=nx&&find(nx);
+ $("next").innerHTML=f?'Up next: <b>'+esc(f.q.t)+'</b>':'<span class="done-all">Every quest done. What an adventure!</span>';
+ var chips=SECTIONS.map(function(s){var ids=s.items.map(function(q){return q.id;}),c=doneCount(ids);return [s.t,c,ids.length];});
+ if(st.mine.length){var mi=st.mine.map(function(m){return m.id;});chips.push(["My quests",doneCount(mi),mi.length]);}
+ $("chips").innerHTML=chips.map(function(c){return '<span class="chip'+(c[1]===c[2]?" full":"")+'">'+esc(c[0])+' '+c[1]+'/'+c[2]+'</span>';}).join("");
+ Array.prototype.forEach.call($("seg").children,function(b){b.classList.toggle("on",b.dataset.v===st.view);});
+ $("list").innerHTML=SECTIONS.map(function(s){var ids=s.items.map(function(q){return q.id;});
+  var rows=s.items.map(function(q){return row(q,nx,pop,false);}).join("");
+  return '<h2 data-sec="'+s.id+'">'+esc(s.t)+' <small>'+doneCount(ids)+' of '+ids.length+'</small></h2>'+(rows||'<p class="empty">All done here.</p>');}).join("");
+ var mrows=st.mine.map(function(q){return row(q,nx,pop,true);}).join("");
+ $("mine-c").textContent=st.mine.length?doneCount(st.mine.map(function(m){return m.id;}))+" of "+st.mine.length:"";
+ $("mine").innerHTML=mrows||'<p class="empty">'+(st.mine.length?"All done here.":"Nothing added yet. Add a quest below.")+'</p>';
+ if(document.activeElement!==$("notes"))$("notes").value=st.notes;
+}
+function toggle(id){if(!find(id))return;if(st.done[id])delete st.done[id];else st.done[id]=true;save();render(id);}
+function addQuest(t,n){t=clean(t,60);n=clean(n,120);if(!t)return false;st.seq=(st.seq||0)+1;var id="c"+st.seq;st.mine.push({id:id,t:t,n:n});save();render();return id;}
+function removeQuest(id){st.mine=st.mine.filter(function(m){return m.id!==id;});delete st.done[id];save();render();}
+function setView(v){st.view=v==="todo"?"todo":"all";save();render();}
+function resetAll(){st=blank();save();render();$("notes").value="";}
+document.addEventListener("click",function(ev){
+ var b=ev.target.closest("button");
+ if(b&&b.dataset.v){setView(b.dataset.v);return;}
+ if(b&&b.dataset.del){var id=b.dataset.del;clearTimeout(delTimer);
+  if(delSure===id){delSure=null;removeQuest(id);}else{delSure=id;render();delTimer=setTimeout(function(){delSure=null;render();},4000);}
+  return;}
+ if(b&&b.id==="add"){if(addQuest($("qname").value,$("qnote").value)){$("qname").value="";$("qnote").value="";}else $("qname").focus();return;}
+ if(b&&b.id==="reset"){
+  if(b.classList.contains("sure")){clearTimeout(sureTimer);b.classList.remove("sure");b.textContent="Start a new adventure";resetAll();}
+  else{b.classList.add("sure");b.textContent="Tap again to clear everything";sureTimer=setTimeout(function(){b.classList.remove("sure");b.textContent="Start a new adventure";},4000);}
+  return;
+ }
+ var q=ev.target.closest(".q"); if(q)toggle(q.dataset.id);
+});
+document.addEventListener("keydown",function(ev){
+ if((ev.target.id==="qname"||ev.target.id==="qnote")&&ev.key==="Enter"){ev.preventDefault();$("add").click();return;}
+ var q=ev.target.closest&&ev.target.closest(".q");
+ if(q&&ev.target===q&&(ev.key===" "||ev.key==="Enter")){ev.preventDefault();toggle(q.dataset.id);var el=document.querySelector('.q[data-id="'+q.dataset.id+'"]');if(el)el.focus();}
+});
+$("notes").addEventListener("input",function(){st.notes=$("notes").value.slice(0,2000);$("saved").textContent=save()?"Saved on this device.":"Could not save. Storage may be full or turned off.";});
+window.ZeldaLog={
+ toggle:toggle,add:addQuest,remove:removeQuest,view:setView,reset:resetAll,next:nextId,
+ state:function(){return JSON.parse(JSON.stringify(st));},
+ totals:function(){var a=allIds();return {done:doneCount(a),total:a.length};},
+ example:function(){st={done:{m1:true,m2:true,m3:true,m4:true,g1:true,g2:true,s1:true},mine:[{id:"c1",t:"Open the cave behind the waterfall",n:"Saw it from the bridge. Bring bombs."}],notes:"Stuck in the water dungeon. Try the grappling hook on the far wall.",view:"all",seq:1};save();render();$("notes").value=st.notes;},
+ clearAll:function(){try{localStorage.removeItem(KEY);}catch(e){}st=blank();render();$("notes").value="";}
+};
+render();
+})();
+</script>
+</body>
+</html>
